@@ -15,6 +15,10 @@
             </a>
         </div>
 
+        @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
         {{-- Kartu Profil --}}
         <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
             <div class="card-header bg-primary text-white p-4">
@@ -117,60 +121,13 @@
             success: function(response) {
                 $('#editProfileContent').html(response);
 
-                // Tampilkan modal
                 $('#editProfileModal').modal('show');
 
-                // Aktifkan validasi password
                 initPasswordValidation();
             },
             error: function(xhr) {
                 alert("Gagal memuat form edit profile.");
                 console.log(xhr.responseText);
-            }
-        });
-    }
-
-    function saveProfile() {
-        let formData = new FormData();
-
-        formData.append('_token', '{{ csrf_token() }}');
-        formData.append('name', $('#editName').val());
-        formData.append('email', $('#editEmail').val());
-        formData.append('phone', $('#editPhone').val());
-        formData.append('password', $('#editPassword').val());
-        formData.append('password_confirmation', $('#editPasswordConfirmation').val());
-
-        if ($('#editAvatar')[0].files.length > 0) {
-            formData.append('avatar', $('#editAvatar')[0].files[0]);
-        }
-
-        $.ajax({
-            type: 'POST',
-            url: '{{ route("member.profile.update") }}',
-            data: formData,
-            processData: false,
-            contentType: false,
-
-            success: function(response) {
-                alert("Profile berhasil diperbarui!");
-                $('#editProfileModal').modal('hide');
-                location.reload();
-            },
-
-            error: function(xhr) {
-                if (xhr.status == 422) {
-                    let errors = xhr.responseJSON.errors;
-                    let message = "";
-
-                    $.each(errors, function(key, value) {
-                        message += "• " + value[0] + "\n";
-                    });
-
-                    alert(message);
-                } else {
-                    alert("Terjadi kesalahan pada server.");
-                    console.log(xhr.responseText);
-                }
             }
         });
     }
@@ -189,7 +146,6 @@
         const confirmPassword = document.getElementById("editPasswordConfirmation");
         const value = password.value;
 
-        // Jika password kosong
         if (value === "") {
             document.getElementById("passwordRules").style.display = "none";
             document.getElementById("passwordMatch").style.display = "none";

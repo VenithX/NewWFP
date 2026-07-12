@@ -52,7 +52,7 @@ Route::middleware(['auth', 'nocache'])->group(function () {
     //profile
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::post('/ajax/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::post('/ajax/profile/update', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
 
 
     #region admin only
@@ -140,7 +140,7 @@ Route::middleware(['auth', 'nocache'])->group(function () {
         Route::get('/member/doctor', [DoctorController::class, 'indexMember'])->name('member.listDoctor');
 
         Route::post('/ajax/member/edit', [ProfileController::class, 'editMember'])->name('member.profile.edit');
-        Route::post('/ajax/member/updateProfile', [ProfileController::class, 'updateMember'])->name('member.profile.update');
+        Route::put('/member/updateProfile', [ProfileController::class, 'updateMember'])->name('member.profile.update');
 
         Route::resource('/member/appointment', AppointmentController::class)->names('member.appointment');
         Route::get('/member/appointment/create/{id}', [AppointmentController::class, 'create'])->name('member.appointment.create');
