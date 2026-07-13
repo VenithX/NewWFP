@@ -14,21 +14,22 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\SpecializationController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\HomeController;
 
 Auth::routes();
+// Public
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/articles', [ArticleController::class, 'indexPublic'])->name('home.article');
+
+Route::get('/articles/{id}', [ArticleController::class, 'showPublic'])->name('home.article.show');
+Route::get('/doctors', [DoctorController::class, 'indexPublic'])->name('doctor.public');
+
+
 Route::middleware(['auth', 'nocache'])->group(function () {
 
     #region FINAL ROUTE
     //JUJUR PUYENK
     #region semua user bisa akses
-
-    Route::get('/', function () {
-        if (auth()->check()) {
-            return redirect('/dashboard');
-        }
-
-        return redirect()->route('login');
-    });
 
     Route::get('/dashboard', function () {
 

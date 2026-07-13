@@ -51,25 +51,48 @@
 
       <nav id="navmenu" class="navmenu">
         <ul>
+          @auth
+
+          @if(auth()->user()->role == 'member')
           <li><a href="{{ route('member.dashboard') }}" class="active">Dashboard</a></li>
           <li><a href="{{ route('member.dashboard') }}#portfolio">Latest Articles</a></li>
           <li><a href="{{ route('member.dashboard') }}#services">Features</a></li>
           <li><a href="{{ route('member.dashboard') }}#testimonials">My Appointments</a></li>
+          @endif
+
           <form id="logout-form"
             action="{{ route('logout') }}"
             method="POST"
-            style="display: none;">
+            style="display:none;">
             @csrf
           </form>
+
           <li>
             <a href="#"
-              onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+              onclick="event.preventDefault();document.getElementById('logout-form').submit();">
               <i class="bi bi-box-arrow-right"></i>
               Logout
             </a>
           </li>
-        </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+
+          @else
+          <li><a href="{{ route('home') }}" class="active">Dashboard</a></li>
+          <li><a href="{{ route('home') }}#portfolio">Latest Articles</a></li>
+          <li><a href="{{ route('home') }}#services">Features</a></li>
+          <li>
+            <a href="{{ route('login') }}">
+              Login
+            </a>
+          </li>
+
+          <li>
+            <a href="{{ route('register') }}">
+              Register
+            </a>
+          </li>
+
+          @endauth
+          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
       </nav>
     </div>
   </header>

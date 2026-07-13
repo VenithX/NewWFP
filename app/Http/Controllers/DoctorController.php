@@ -78,9 +78,7 @@ class DoctorController extends Controller
         return view('admin.doctors.show', compact('doctor'));
     }
 
-    public function edit(User $doctor)
-    {
-    }
+    public function edit(User $doctor) {}
 
     public function update(Request $request, User $doctor)
     {
@@ -113,9 +111,7 @@ class DoctorController extends Controller
         return redirect()->route('listDoctor')->with('success', 'Doctor updated!');
     }
 
-    public function destroy(User $doctor)
-    {
-    }
+    public function destroy(User $doctor) {}
 
     public function deleteData(Request $request)
     {
@@ -152,6 +148,25 @@ class DoctorController extends Controller
 
         return view('member.listDoctor', compact('doctors', 'specializations'));
     }
+
+    public function indexPublic(Request $request)
+    {
+        $query = User::where('role', 'doctor')
+            ->with(['doctorProfile.specialization', 'doctorProfile.services']);
+
+        if ($request->filled('specialization')) {
+            $query->whereHas('doctorProfile', function ($q) use ($request) {
+                $q->where('specialization_id', $request->specialization);
+            });
+        }
+
+        $perPage = $request->get('per_page', 10);
+        $doctors = $query->orderBy('name')->paginate($perPage);
+        $specializations = Specialization::orderBy('name')->get();
+
+        return view('home.listDoctor', compact('doctors', 'specializations'));
+    }
+
 
     public function schedules(User $doctor)
     {

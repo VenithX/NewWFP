@@ -55,7 +55,23 @@ class ArticleController extends Controller
 
         return view('member.listArticle', compact('articles'));
     }
+    public function indexPublic(Request $request)
+    {
+        $search = $request->query('search');
 
+        $query = Article::with('author')->where('status', 'published');
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('title', 'like', '%' . $search . '%')
+                    ->orWhere('content', 'like', '%' . $search . '%');
+            });
+        }
+
+        $articles = $query->orderBy('created_at', 'desc')->paginate(9);
+
+        return view('home.listArticle', compact('articles'));
+    }
     public function store(Request $request)
     {
         $article = Article::create([
@@ -107,6 +123,18 @@ class ArticleController extends Controller
             ->get();
 
         return view('member.show', compact('article', 'relatedArticles'));
+    }
+
+    public function showPublic($id)
+    {
+        $article = Article::with('author')->findOrFail($id);
+        $relatedArticles = Article::where('id', '!=', $id)
+            ->where('status', 'published')
+            ->inRandomOrder()
+            ->take(3)
+            ->get();
+
+        return view('home.show', compact('article', 'relatedArticles'));
     }
 
     public function getEditForm(Request $request)
